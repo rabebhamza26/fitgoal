@@ -1,0 +1,74 @@
+.dashboard-page {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 24px;
+  color: #201f1b;
+  background: #f3f5f1;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dashboard-card {
+  width: min(100%, 520px);
+  padding: 36px;
+  border: 1px solid #e1e7e1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 45px rgb(22 50 30 / 9%);
+}
+
+.dashboard-brand {
+  color: #1c1c19;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .9px;
+}
+
+.dashboard-brand span {
+  color: #35744e;
+}
+
+.dashboard-card h1 {
+  margin: 24px 0 8px;
+  color: #153d2b;
+  font-size: 28px;
+}
+
+.dashboard-card p {
+  color: #6a756e;
+  font-size: 14px;
+}
+
+.dashboard-role {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 7px 11px;
+  border-radius: 99px;
+  color: #285d3d;
+  background: #edf5e9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dashboard-card button {
+  display: block;
+  min-height: 42px;
+  margin-top: 26px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #153d2b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-card button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.dashboard-card .dashboard-error {
+  margin-top: 18px;
+  color: #b42318;
+}

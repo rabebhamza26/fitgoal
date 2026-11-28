@@ -1,0 +1,129 @@
+.background-bubbles {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.background-bubbles__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.background-bubbles circle {
+  fill: none;
+  stroke: rgb(255 255 255 / 82%);
+}
+
+.background-bubbles__large circle {
+  stroke-width: 7;
+}
+
+.background-bubbles__small circle {
+  stroke-width: 4;
+}
+
+.background-bubbles__large > .bubble-rise {
+  transform: translateY(110vh);
+  opacity: 0;
+  animation: background-bubble-rise 6.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+.background-bubbles__large > .bubble-rise:nth-child(2) {
+  animation-duration: 5.25s;
+  animation-delay: 250ms;
+}
+
+.background-bubbles__large > .bubble-rise:nth-child(3) {
+  animation-duration: 6s;
+  animation-delay: 750ms;
+}
+
+.background-bubbles__large > .bubble-rise:nth-child(4) {
+  animation-duration: 5.5s;
+  animation-delay: 1.5s;
+}
+
+.background-bubbles__large > .bubble-rise:nth-child(5) {
+  animation-duration: 6.5s;
+  animation-delay: 4s;
+}
+
+.background-bubbles__small > .bubble-rise {
+  transform: translateY(110vh);
+  opacity: 0;
+  animation: background-bubble-rise 5.25s linear infinite;
+  will-change: transform, opacity;
+}
+
+.background-bubbles__small > .bubble-rise:nth-child(2n) {
+  animation-duration: 5.75s;
+}
+
+.background-bubbles__small > .bubble-rise:nth-child(3n) {
+  animation-delay: 250ms;
+}
+
+.background-bubbles__small > .bubble-rise:nth-child(4n) {
+  animation-delay: 500ms;
+}
+
+.background-bubbles__small > .bubble-rise:nth-child(5n) {
+  animation-duration: 6s;
+  animation-delay: 125ms;
+}
+
+.background-bubbles__large circle,
+.background-bubbles__small circle {
+  animation: background-bubble-wobble 3s ease-in-out infinite;
+}
+
+.background-bubbles__small circle {
+  animation-duration: 2.6s;
+}
+
+@keyframes background-bubble-rise {
+  0% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+
+  10%,
+  90% {
+    opacity: 0.72;
+  }
+
+  100% {
+    transform: translateY(-115vh);
+    opacity: 0;
+  }
+}
+
+@keyframes background-bubble-wobble {
+  33% {
+    translate: -16px 0;
+  }
+
+  66% {
+    translate: 16px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .background-bubbles__large > .bubble-rise,
+  .background-bubbles__small > .bubble-rise,
+  .background-bubbles circle {
+    animation: none;
+    will-change: auto;
+  }
+
+  .background-bubbles__large > .bubble-rise,
+  .background-bubbles__small > .bubble-rise {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+}

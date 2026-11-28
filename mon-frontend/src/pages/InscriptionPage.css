@@ -1,0 +1,355 @@
+.registration-page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  padding: 32px 18px;
+  background: #eae8e0;
+  color: #201f1b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.registration-image,
+.registration-overlay {
+  position: absolute;
+  inset: -5%;
+}
+
+.registration-image {
+  z-index: -2;
+  background-image: url('../assets/img2.jfif');
+  background-position: center;
+  background-size: cover;
+  animation: registration-image-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.registration-overlay {
+  z-index: -1;
+  inset: 0;
+  background: rgb(26 26 22 / 35%);
+}
+
+.registration-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 414px);
+  padding: 38px 39px;
+  border: 1px solid rgb(207 201 189 / 75%);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 18px 70px rgb(22 27 22 / 19%);
+  animation: registration-card-enter 600ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+.registration-brand {
+  display: inline-block;
+  margin-bottom: 27px;
+  color: #1c1c19;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .9px;
+  text-decoration: none;
+}
+
+.registration-brand span {
+  color: #e85d00;
+}
+
+.registration-card h1 {
+  margin: 0 0 4px;
+  color: #1d1c19;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -.5px;
+  line-height: 1.3;
+}
+
+.registration-intro {
+  margin: 0;
+  color: #77736c;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.role-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 0 17px;
+  border: 1px solid #d9d3c8;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.role-option {
+  min-height: 36px;
+  border: 0;
+  color: #514d46;
+  background: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.role-option + .role-option {
+  border-left: 1px solid #d9d3c8;
+}
+
+.role-option--active {
+  color: #fff;
+  background: #1d1c19;
+  font-weight: 700;
+}
+
+.registration-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.registration-form label {
+  margin: 0 0 5px;
+  color: #26241f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.registration-form input {
+  width: 100%;
+  height: 39px;
+  margin: 0 0 15px;
+  padding: 0 11px;
+  border: 1px solid #d9d3c8;
+  border-radius: 2px;
+  color: #27251f;
+  background: #fff;
+  font-size: 13px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.registration-coach-fields {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 14px;
+  padding: 14px;
+  border: 1px solid #dce8e1;
+  border-radius: 8px;
+  background: #f6faf7;
+}
+
+.registration-coach-fields label {
+  margin: 0 0 5px;
+  color: #244337;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.registration-form .registration-coach-fields input,
+.registration-form .registration-coach-fields select,
+.registration-coach-fields textarea {
+  width: 100%;
+  min-height: 39px;
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border: 1px solid #d9e3dc;
+  border-radius: 5px;
+  color: #1c342a;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.registration-coach-fields textarea {
+  resize: vertical;
+}
+
+.registration-coach-fields p {
+  margin: 0;
+  color: #64736e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.registration-invitation-note {
+  margin: 18px 0 14px;
+  padding: 11px 12px;
+  border: 1px solid #cfe3d6;
+  border-radius: 6px;
+  color: #285a40;
+  background: #eff7f1;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.registration-form input::placeholder {
+  color: #918b80;
+  opacity: 1;
+}
+
+.registration-form input:focus {
+  border-color: #514b3f;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(81 75 63 / 11%);
+}
+
+.registration-error {
+  margin: 0 0 12px;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.registration-submit {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 2px;
+  color: #fff;
+  background: #1d1c19;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.registration-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #39372f;
+}
+
+.registration-submit:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.registration-login {
+  margin: 20px 0 0;
+  color: #77736c;
+  font-size: 12px;
+  text-align: center;
+}
+
+.registration-login a {
+  color: #c33b20;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.registration-login a:hover {
+  text-decoration: underline;
+}
+
+@keyframes registration-image-drift {
+  from {
+    transform: scale(1.02) translate3d(-1%, 0, 0);
+  }
+
+  to {
+    transform: scale(1.13) translate3d(1%, -1%, 0);
+  }
+}
+
+@keyframes registration-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .registration-page {
+    padding: 20px 14px;
+  }
+
+  .registration-card {
+    padding: 30px 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .registration-image,
+  .registration-card {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+/* Give the registration form more room and make its controls easier to read. */
+.registration-card {
+  width:min(100%, 640px);
+  box-sizing:border-box;
+  padding:44px clamp(32px, 5.5vw, 64px);
+  border-radius:10px;
+}
+.registration-brand { margin-bottom:30px; font-size:16px; }
+.registration-card h1 { font-size:28px; }
+.registration-intro { font-size:15px; }
+.role-switch { margin:24px 0 22px; }
+.role-option { min-height:44px; font-size:14px; }
+.registration-form label,.registration-coach-fields label { font-size:14px; }
+.registration-form input,.registration-form .registration-coach-fields input,.registration-form .registration-coach-fields select,.registration-coach-fields textarea {
+  min-height:46px;
+  font-size:15px;
+}
+.registration-form input { height:46px; }
+.registration-submit { min-height:48px; font-size:15px; }
+.registration-login { font-size:13px; }
+@media (max-width:480px) {
+  .registration-card { padding:30px 22px; }
+  .registration-card h1 { font-size:24px; }
+  .registration-form input,.registration-form .registration-coach-fields input,.registration-form .registration-coach-fields select,.registration-coach-fields textarea { min-height:42px; font-size:14px; }
+  .registration-form input { height:42px; }
+}
+
+.registration-page { overflow-y:auto; overflow-x:hidden; padding:40px 20px; }
+.registration-card {
+  width:min(100%, 680px);
+  padding:48px clamp(28px, 6vw, 68px);
+  border:1px solid #e5e8e4;
+  border-radius:16px;
+  box-shadow:0 24px 80px rgb(8 28 20 / 28%);
+}
+.registration-brand { margin-bottom:22px; color:#0d382d; font-size:17px; }
+.registration-card h1 { margin-bottom:7px; font-size:30px; letter-spacing:-.7px; }
+.registration-intro { color:#65756d; font-size:15px; }
+.role-switch { gap:4px; padding:4px; border:1px solid #dce6e0; border-radius:10px; background:#f4f8f5; }
+.role-option { min-height:46px; border-radius:7px; color:#315347; font-size:14px; font-weight:650; }
+.role-option + .role-option { border:0; }
+.role-option--active { color:#fff; background:#0d382d; box-shadow:0 2px 6px rgb(13 56 45 / 18%); }
+.registration-form label { margin-bottom:7px; color:#294237; font-size:14px; }
+.registration-form input { height:48px; margin-bottom:17px; padding-inline:13px; border-color:#d4dfd8; border-radius:7px; font-size:15px; }
+.registration-form input:focus,.registration-form select:focus,.registration-form textarea:focus { border-color:#277454; outline:3px solid rgb(39 116 84 / 14%); box-shadow:none; }
+.registration-coach-fields { margin:4px 0 18px; padding:20px; border-color:#dce8e1; border-radius:12px; }
+.registration-coach-fields label { margin-bottom:7px; font-size:13px; }
+.registration-form .registration-coach-fields input,.registration-form .registration-coach-fields select,.registration-coach-fields textarea { min-height:46px; margin-bottom:14px; padding:11px 13px; border-radius:7px; font-size:15px; }
+.registration-client-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px; row-gap:0; }
+.registration-client-fields > :nth-child(1) { grid-area:1 / 1; }
+.registration-client-fields > :nth-child(2) { grid-area:2 / 1; }
+.registration-client-fields > :nth-child(3) { grid-area:1 / 2; }
+.registration-client-fields > :nth-child(4) { grid-area:2 / 2; }
+.registration-client-fields > :nth-child(5) { grid-area:3 / 1; }
+.registration-client-fields > :nth-child(6) { grid-area:4 / 1; }
+.registration-client-fields > :nth-child(7) { grid-area:3 / 2; }
+.registration-client-fields > :nth-child(8) { grid-area:4 / 2; }
+.registration-client-fields > :nth-child(9) { grid-area:5 / 1 / 6 / 3; }
+.registration-client-fields > :nth-child(10) { grid-area:6 / 1 / 7 / 3; }
+.registration-client-fields > label { margin-bottom:5px; }
+.registration-client-fields > input,.registration-client-fields > select { margin-bottom:12px; }
+.registration-client-fields > textarea { min-height:84px!important; margin-bottom:0!important; }
+.registration-submit { min-height:50px; margin-top:5px; border-radius:8px; color:#fff; background:#0d382d; font-size:15px; }
+.registration-submit:hover:not(:disabled) { background:#164d3e; }
+.registration-login { margin-top:22px; font-size:13px; }
+@media(max-width:600px) {
+  .registration-page { padding:18px 12px; }
+  .registration-card { padding:30px 22px; border-radius:12px; }
+  .registration-card h1 { font-size:25px; }
+  .registration-client-fields { display:flex; flex-direction:column; }
+  .registration-client-fields > textarea { min-height:72px!important; }
+}

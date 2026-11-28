@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+.client-shell{--forest:#0d382d;--forest-2:#164d3e;--orange:#f97316;--mist:#f3f7f5;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.client-sidebar{background:var(--forest);color:#fff;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem;min-height:100vh}
+.client-brand{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;color:white;text-decoration:none;margin:.25rem .5rem 1rem}
+.client-welcome{font-size:.85rem;color:#b9d6cb;margin:0 .6rem 1rem}
+.client-sidebar nav{display:grid;gap:.35rem}
+.client-nav{width:100%;display:flex;align-items:center;gap:.75rem;border:0;border-radius:.7rem;background:transparent;color:#e7f3ed;padding:.78rem .7rem;text-align:left;font-size:.9rem;cursor:pointer;transition:background .15s,color .15s}
+.client-nav:hover,.client-nav.active{background:#215a47;color:white}.client-nav.active{box-shadow:inset 3px 0 var(--orange)}
+.client-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:0 auto 1.6rem;max-width:1180px}.client-header h1{font-size:clamp(1.7rem,3vw,2.2rem);letter-spacing:-.04em;margin:.1rem 0;color:#14392f}.client-header p{color:#71817b;margin:.3rem 0}.client-eyebrow{font-size:.68rem!important;letter-spacing:.13em;color:#718b7f!important;font-weight:700}.client-avatar{width:2.8rem;height:2.8rem;display:grid;place-items:center;border-radius:50%;background:#d8eee4;color:#14513d;font-weight:800;flex:none}
+.client-grid{max-width:1180px;margin:0 auto;display:grid;gap:1rem}.client-grid.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:1rem}.client-grid.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.client-grid.stats article,.client-card{background:white;border:1px solid #e1eae5;border-radius:1rem;padding:1.2rem;box-shadow:0 8px 24px #173b2b08}.client-grid.stats article{display:grid;gap:.5rem}.client-grid.stats span,.muted{color:#788981;font-size:.86rem}.client-grid.stats strong{font-size:1.8rem;color:#174735}.client-card h2{font-size:1.12rem;color:#153c30;margin:0 0 .55rem}.client-card p{color:#65766e;line-height:1.55}.client-button,.offer-row button{border:0;border-radius:.65rem;background:var(--forest);padding:.72rem 1rem;color:white;font-weight:650;cursor:pointer}.client-button:hover,.offer-row button:hover{background:var(--forest-2)}.client-button:disabled{opacity:.55;cursor:wait}
+.client-search{max-width:1180px;margin:0 auto 1rem;background:var(--mist);border:1px solid #e1eae5;border-radius:.8rem;padding:.55rem .8rem;display:flex;align-items:center;gap:.7rem}.client-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:.55rem}.coach-card-top{display:flex;justify-content:space-between;align-items:center}.favorite-button{border:0;background:none;color:#e95a38;cursor:pointer}.offer-row,.client-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid #e9efeb;padding:.9rem 0}.offer-row{font-size:.88rem}.client-row p{font-size:.86rem;margin:.3rem 0 0}.client-row button,.client-danger{border:1px solid #d9e3de;border-radius:.55rem;background:white;padding:.5rem .7rem;color:#315347;cursor:pointer}.client-form{display:grid;gap:.85rem;margin:0 auto 1rem;max-width:900px}.client-form input,.client-form select,.client-form textarea{width:100%;min-height:44px;border:1px solid #dbe5df;border-radius:.65rem;background:#fbfdfc;padding:.75rem .85rem;color:#18372e;outline:none}.client-form input:focus,.client-form select:focus,.client-form textarea:focus{border-color:#58a483;box-shadow:0 0 0 3px #58a48322}.client-form textarea{min-height:100px;resize:vertical}.client-form label{display:grid;gap:.35rem;color:#566b61;font-size:.87rem}.client-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.profile-form{max-width:860px}.client-danger{justify-self:start;color:#a43d34;border-color:#efd2cf}.client-tag{display:inline-block;background:#e6f4ec;color:#246148;border-radius:999px;padding:.3rem .65rem;font-size:.75rem}.client-alert{max-width:1180px;margin:0 auto 1rem;border:1px solid #c5e6d3;border-radius:.75rem;background:#effaf3;color:#235b3e;padding:.8rem 1rem;display:flex;justify-content:space-between;gap:1rem}.client-alert.error{border-color:#f3c7c1;background:#fff4f2;color:#8f3029}.client-alert button{border:0;background:transparent;color:inherit;cursor:pointer}.client-card details{margin:.7rem 0}.client-card pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f8f6;border-radius:.65rem;padding:.8rem;font-size:.82rem}
+@media(max-width:767px){.client-sidebar{min-height:0;padding:.8rem;position:static}.client-brand{margin:.15rem .4rem}.client-welcome{margin:0 .4rem}.client-sidebar nav{display:flex;overflow-x:auto;padding-bottom:.25rem}.client-nav{width:auto;white-space:nowrap;flex:none;padding:.65rem}.client-sidebar>.client-nav{width:max-content}.client-grid.stats{grid-template-columns:1fr}.client-grid.cards{grid-template-columns:1fr}.client-header{align-items:flex-start}.client-form-row{grid-template-columns:1fr}.client-row{align-items:flex-start;flex-direction:column}.client-row>div:last-child{display:flex;gap:.45rem}}
+
+/* FitGoal client workspace header and Tailwind-friendly responsive shell. */
+.client-shell{background:#fff;color:#17382e}
+.client-sidebar{box-sizing:border-box;background:#0d382d;padding:1.15rem .9rem;box-shadow:8px 0 28px rgb(13 56 45 / 7%)}
+.client-sidebar nav{gap:.45rem}
+.client-nav{min-height:44px;padding:.7rem .85rem;color:#e5f2eb;font-size:.9rem;font-weight:600}
+.client-nav svg{color:#b7d3c5}
+.client-nav:hover,.client-nav.active{background:#205842;color:#fff}
+.client-topbar{max-width:1180px;min-height:62px;margin:0 auto 1.3rem;padding:.55rem 0;border-bottom:1px solid #e9efeb}
+.client-brand{margin:0;color:#143d31;font-size:inherit;letter-spacing:normal;text-decoration:none}
+.client-brand-mark{width:36px;height:36px;border-radius:11px;background:#ff6b00;color:#fff;box-shadow:0 5px 12px rgb(255 107 0 / 20%)}
+.client-brand-name{color:#143d31;font-size:1.08rem;font-weight:900;letter-spacing:-.045em}
+.client-brand-name span{color:#ff6b00}
+.client-topbar-user{display:flex;align-items:center;gap:.8rem;color:#52675e;font-size:.93rem}
+.client-topbar-user strong{color:#153e31;font-weight:750;text-transform:capitalize}
+.client-topbar-user .client-avatar{width:2.45rem;height:2.45rem;border:2px solid #fff;box-shadow:0 0 0 1px #dce9e1}
+.client-header{margin-bottom:1.45rem}
+.client-header h1{font-size:clamp(1.65rem,3vw,2rem);font-weight:750;color:#153e31}
+.client-card,.client-grid.stats article{border-color:#e7eee9;border-radius:1rem;box-shadow:0 8px 24px rgb(21 62 49 / 5%)}
+.client-button,.offer-row button{background:#0d382d;transition:background .16s ease,transform .16s ease}
+.client-button:hover,.offer-row button:hover{background:#174d3c;transform:translateY(-1px)}
+@media(max-width:767px){.client-sidebar{box-shadow:none}.client-topbar{min-height:56px;margin-bottom:1rem}.client-topbar-user{font-size:.82rem;gap:.5rem}.client-topbar-user .client-avatar{width:2.1rem;height:2.1rem}.client-header{margin-bottom:1rem}.client-brand-name{font-size:1rem}}
+
+/* Shared FitGoal green page header */
+.client-topbar {
+  width: auto;
+  max-width: none;
+  min-height: 64px;
+  margin: -1.25rem -1rem 1.25rem;
+  padding: .7rem 1rem;
+  border: 0;
+  background: #0d382d;
+}
+.client-topbar-heading { display: flex; min-width: 0; flex: 1; align-items: center; gap: clamp(16px, 3vw, 38px); }
+.client-brand-name { color: #fff; }
+.client-brand-name span { color: #ff8a3d; }
+.client-topbar-heading h1 { overflow: hidden; margin: 0; color: #fff; font-size: 17px; font-weight: 650; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.client-topbar-user { color: #d4e5dc; }
+.client-topbar-user strong { color: #fff; }
+.client-topbar-user .client-avatar { background: #fff; color: #0d382d; box-shadow: none; }
+@media(min-width:640px){.client-topbar{margin-right:-1.75rem;margin-left:-1.75rem;padding-right:1.75rem;padding-left:1.75rem}}
+@media(min-width:1024px){.client-topbar{margin-right:-2.5rem;margin-left:-2.5rem;padding-right:2.5rem;padding-left:2.5rem}}
+@media(max-width:767px){.client-topbar{margin-top:-1.25rem;margin-bottom:1rem}.client-topbar-heading{gap:12px}.client-topbar-heading h1{font-size:14px}.client-topbar-user{font-size:.78rem}}
+
+/* Refined responsive surfaces and subtle entrance motion. */
+.client-topbar { min-height: 78px; padding-block: 1rem; }
+.client-brand-mark { width: 40px; height: 40px; border-radius: 13px; }
+.client-topbar-heading h1 { font-size: clamp(1rem, 1.8vw, 1.2rem); }
+.client-card,.client-grid.stats article {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.client-card:hover,.client-grid.stats article:hover {
+  transform: translateY(-3px);
+  border-color: #c8ddd1;
+  box-shadow: 0 14px 34px rgb(21 62 49 / 9%);
+}
+.client-card:nth-child(2),.client-grid.stats article:nth-child(2) { animation-delay: 55ms; }
+.client-card:nth-child(3),.client-grid.stats article:nth-child(3) { animation-delay: 100ms; }
+.client-row button,.client-danger,.client-nav,.favorite-button { transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.client-row button:hover,.client-danger:hover { transform: translateY(-1px); border-color: #abcbb8; background: #f4faf6; }
+@media(max-width:767px){
+  .client-topbar{min-height:66px;padding-block:.75rem}
+  .client-brand-mark{width:34px;height:34px}
+  .client-topbar-heading{gap:10px}
+  .client-topbar-heading h1{font-size:13px}
+  .client-topbar-user{font-size:.75rem}
+  .client-topbar-user .client-avatar{width:1.9rem;height:1.9rem}
+  .client-card:hover,.client-grid.stats article:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){.client-shell.animate-page-enter,.client-shell *, .client-shell *::before, .client-shell *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Match the coach layout: full-width topbar above the left navigation rail. */
+.client-topbar { position:sticky; z-index:20; top:0; width:100%; min-height:64px; margin:0; padding:.7rem clamp(18px,3vw,42px); box-sizing:border-box; }
+.client-topbar-heading { gap:clamp(16px,3vw,38px); }
+.client-brand-mark { width:32px; height:32px; border-radius:10px; }
+.client-layout { display:flex; min-height:calc(100svh - 64px); }
+.client-sidebar { position:sticky; top:64px; width:256px; height:calc(100svh - 64px); min-height:calc(100svh - 64px); flex:none; padding:18px 12px; gap:7px; box-sizing:border-box; }
+.client-sidebar nav { gap:4px; }
+.client-nav { min-height:44px; gap:12px; padding:0 13px; font-size:14px; font-weight:600; }
+@media(max-width:767px) {
+  .client-topbar { min-height:56px; padding:.6rem 12px; }
+  .client-layout { display:flex; flex-direction:column; }
+  .client-sidebar { position:static; width:100%; height:auto; min-height:0; padding:8px; }
+  .client-nav { min-height:42px; padding:0 11px; font-size:13px; }
+}

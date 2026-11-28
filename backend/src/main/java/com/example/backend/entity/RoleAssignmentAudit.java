@@ -1,0 +1,7 @@
+package com.example.backend.entity;
+import java.time.Instant; import jakarta.persistence.*;
+@Entity @Table(name="role_assignment_audit",indexes=@Index(name="idx_role_audit_target_time",columnList="target_email,created_at"))
+public class RoleAssignmentAudit {
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(nullable=false,length=254) private String actorEmail; @Column(name="target_email",nullable=false,length=254) private String targetEmail; @Column(nullable=false,length=80) private String action; @Column(length=100) private String roleName; @Column(length=20) private String previousRole; @Column(length=20) private String resultingRole; @Column(nullable=false) private Instant createdAt=Instant.now();
+ protected RoleAssignmentAudit(){} public RoleAssignmentAudit(String actor,String target,String action,String roleName,String previous,String resulting){actorEmail=actor;targetEmail=target;this.action=action;this.roleName=roleName;previousRole=previous;resultingRole=resulting;} public Long getId(){return id;} public String getActorEmail(){return actorEmail;} public String getTargetEmail(){return targetEmail;} public String getAction(){return action;} public String getRoleName(){return roleName;} public String getPreviousRole(){return previousRole;} public String getResultingRole(){return resultingRole;} public Instant getCreatedAt(){return createdAt;}
+}

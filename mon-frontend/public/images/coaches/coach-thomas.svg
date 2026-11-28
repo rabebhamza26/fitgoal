@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" fill="none">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="480" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#C9D8D5"/><stop offset="1" stop-color="#345C56"/></linearGradient><linearGradient id="shirt" x1="155" y1="210" x2="320" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#244E45"/><stop offset="1" stop-color="#142F2A"/></linearGradient></defs>
+  <path fill="url(#bg)" d="M0 0h480v320H0z"/><path stroke="#E9E8D8" stroke-opacity=".46" stroke-width="5" d="M42 0v320m14-320v320M422 0v320m14-320v320"/><path fill="#F3E9D1" opacity=".2" d="M0 58h480v8H0zM0 244h480v7H0z"/>
+  <circle cx="93" cy="92" r="43" fill="#EDEFE4" opacity=".42"/><circle cx="385" cy="98" r="64" fill="#102F29" opacity=".28"/>
+  <path fill="#172C29" d="M142 320c10-64 44-99 98-99 50 0 83 35 98 99H142Z"/><path fill="url(#shirt)" d="M164 320c9-58 35-92 76-92 41 0 68 34 77 92H164Z"/>
+  <path fill="#B56F4A" d="M218 190h44v49c-12 14-32 14-44 0v-49Z"/><ellipse cx="240" cy="145" fill="#C9855D" rx="56" ry="67"/>
+  <path fill="#30241E" d="M184 139c-2-45 19-75 57-75 41 0 61 24 57 69l-17-27c-27 4-54-2-77-16l-20 49Z"/><path fill="#30241E" d="M188 157c0 25 7 42 21 55-28-9-41-34-37-64l16 9Zm104-1c0 25-8 43-22 55 27-9 41-34 37-64l-15 9Z"/>
+  <circle cx="220" cy="148" r="3" fill="#30231E"/><circle cx="260" cy="148" r="3" fill="#30231E"/><path stroke="#814A37" stroke-linecap="round" stroke-width="3" d="M229 177c7 5 15 5 22 0"/>
+  <path stroke="#E1A47D" stroke-linecap="round" stroke-width="4" d="M210 138h18m24 0h18"/><path fill="#E6D8B6" d="m240 237 13 18-13 13-13-13 13-18Z"/>
+</svg>

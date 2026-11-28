@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@keyframes fitgoal-page-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-page-enter {
+  animation: fitgoal-page-enter 560ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px) scale(.99);
+  transition: opacity 520ms cubic-bezier(.2,.75,.25,1), transform 520ms cubic-bezier(.2,.75,.25,1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+.fitgoal-swal { border-radius:18px!important; padding:26px!important; box-shadow:0 24px 70px rgb(8 39 30 / 25%)!important; }
+.fitgoal-swal-title { color:#143d31!important; font-family:Inter,ui-sans-serif,system-ui,sans-serif!important; font-size:22px!important; font-weight:750!important; }
+.fitgoal-swal-text { color:#61736b!important; font-family:Inter,ui-sans-serif,system-ui,sans-serif!important; font-size:14px!important; line-height:1.55!important; }
+.fitgoal-swal-confirm,.fitgoal-swal-cancel { min-height:42px; margin:5px!important; padding:0 18px!important; border:0!important; border-radius:9px!important; font-family:Inter,ui-sans-serif,system-ui,sans-serif!important; font-size:13px!important; font-weight:700!important; cursor:pointer; }
+.fitgoal-swal-confirm { color:#fff!important; background:#0d382d!important; }
+.fitgoal-swal-confirm:hover { background:#164d3e!important; }
+.fitgoal-swal-cancel { color:#36564a!important; background:#edf3ef!important; }
+.fitgoal-swal-cancel:hover { background:#dfeae3!important; }
+.fitgoal-swal-input { border:1px solid #d4dfd8!important; border-radius:8px!important; box-shadow:none!important; }
+.fitgoal-swal-input:focus { border-color:#277454!important; box-shadow:0 0 0 3px rgb(39 116 84 / 14%)!important; }

@@ -1,0 +1,10 @@
+package com.example.backend.entity;
+import java.math.BigDecimal; import java.time.Instant; import jakarta.persistence.*;
+@Entity @Table(name="billing_payments",indexes=@Index(name="idx_billing_payment_status_date",columnList="status,created_at"))
+public class BillingPayment {
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column private Long subscriptionId; @Column private Long invoiceId; @Column(nullable=false,length=254) private String customerEmail; @Column(length=254) private String coachEmail;
+ @Column(nullable=false,precision=12,scale=2) private BigDecimal amount; @Column(nullable=false,length=3) private String currency; @Column(nullable=false,length=20) private String status="PENDING"; @Column(nullable=false) private Instant createdAt=Instant.now(); @Column private Instant paidAt; @Column private Instant refundedAt; @Column(nullable=false) private boolean archived=false; @Column(length=500) private String disputeNote;
+ protected BillingPayment(){} public BillingPayment(Long sub,Long invoice,String customer,String coach,BigDecimal amount,String currency){subscriptionId=sub;invoiceId=invoice;customerEmail=customer;coachEmail=coach;this.amount=amount;this.currency=currency;}
+ public Long getId(){return id;} public Long getSubscriptionId(){return subscriptionId;} public Long getInvoiceId(){return invoiceId;} public String getCustomerEmail(){return customerEmail;} public String getCoachEmail(){return coachEmail;} public BigDecimal getAmount(){return amount;} public String getCurrency(){return currency;} public String getStatus(){return status;} public Instant getCreatedAt(){return createdAt;} public Instant getPaidAt(){return paidAt;} public Instant getRefundedAt(){return refundedAt;} public boolean isArchived(){return archived;} public String getDisputeNote(){return disputeNote;}
+ public void setStatus(String v){status=v;if(v.equals("PAID"))paidAt=Instant.now();if(v.equals("REFUNDED"))refundedAt=Instant.now();} public void setArchived(boolean v){archived=v;} public void setDisputeNote(String v){disputeNote=v;}
+}
