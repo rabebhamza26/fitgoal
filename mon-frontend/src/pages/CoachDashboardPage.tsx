@@ -5,7 +5,7 @@ import {
   MessageCircle, Pencil, Plus, Search, Settings2, Trash2, UserRound, Users, X,
 } from 'lucide-react'
 import { ApiError, deleteJson, getJson, postJson, putJson } from '../services/api'
-import type { CoachClientOption, CoachField, CoachProfile, CoachRecord, CoachResource, CoachSection, CoachSummary } from '../types/coach'
+import type { CoachField, CoachProfile, CoachRecord, CoachResource, CoachSection, CoachSummary } from '../types/coach'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import './CoachDashboardPage.css'
 import { confirmAlert } from '../utils/sweetAlert'
@@ -66,8 +66,6 @@ function CoachDashboardPage({ name }: { name: string }) {
   const [active, setActive] = useState<'overview' | CoachResource>('overview')
   const [items, setItems] = useState<CoachRecord[]>([])
   const [clients, setClients] = useState<CoachRecord[]>([])
-  const [availableClients, setAvailableClients] = useState<CoachClientOption[]>([])
-  const [areAvailableClientsLoading, setAreAvailableClientsLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [clientFilter, setClientFilter] = useState('')
   const [isLoading, setIsLoading] = useState(true)
@@ -99,17 +97,6 @@ function CoachDashboardPage({ name }: { name: string }) {
     try { setClients(await getJson<CoachRecord[]>('/coach/clients')) } catch (requestError) { setError(errorText(requestError)) }
   }, [])
 
-  const loadAvailableClients = useCallback(async () => {
-    setAreAvailableClientsLoading(true)
-    try {
-      setAvailableClients(await getJson<CoachClientOption[]>('/coach/available-clients'))
-    } catch (requestError) {
-      setError(errorText(requestError))
-    } finally {
-      setAreAvailableClientsLoading(false)
-    }
-  }, [])
-
   const loadSection = useCallback(async () => {
     if (!section) return
     setIsLoading(true)
@@ -127,7 +114,7 @@ function CoachDashboardPage({ name }: { name: string }) {
     }
   }, [section, search, clientFilter])
 
-  useEffect(() => { void loadProfileAndSummary(); void loadClients(); void loadAvailableClients() }, [loadProfileAndSummary, loadClients, loadAvailableClients])
+  useEffect(() => { void loadProfileAndSummary(); void loadClients() }, [loadProfileAndSummary, loadClients])
   useEffect(() => { void loadSection() }, [loadSection])
 
   function startCreate() {
@@ -291,7 +278,7 @@ function CoachDashboardPage({ name }: { name: string }) {
         </section>
       </div>
 
-      {isFormOpen && section && <RecordDialog section={section} editing={editing} clients={availableClients} clientsLoading={areAvailableClientsLoading} busy={isGenerating} onClose={() => { setIsFormOpen(false); setEditing(null) }} onSubmit={(event) => void saveRecord(event)} onGenerate={() => void generateSuggestion()}/>}
+      {isFormOpen && section && <RecordDialog section={section} editing={editing} clients={clients} busy={isGenerating} onClose={() => { setIsFormOpen(false); setEditing(null) }} onSubmit={(event) => void saveRecord(event)} onGenerate={() => void generateSuggestion()}/>}
       {isProfileOpen && <div className="coach-modal-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) setIsProfileOpen(false) }}><section className="coach-modal" role="dialog" aria-modal="true" aria-labelledby="coach-profile-title"><div className="coach-modal-header"><div><span className="coach-eyebrow">K1 · PROFIL PROFESSIONNEL</span><h2 id="coach-profile-title">Mon profil coach</h2></div><button className="coach-icon-button" type="button" onClick={() => setIsProfileOpen(false)} aria-label="Fermer"><X size={18}/></button></div><form className="coach-form-grid" onSubmit={(event) => void saveProfile(event)}><Field label="Nom complet" name="name" required value={profileForm.name} onChange={(value) => setProfileForm({ ...profileForm, name: value })}/><Field label="E-mail" name="email" value={profile?.email ?? ''} disabled/><Field label="Téléphone" name="phone" value={profileForm.phone} onChange={(value) => setProfileForm({ ...profileForm, phone: value })}/><Field label="Spécialités" name="specialties" value={profileForm.specialties} onChange={(value) => setProfileForm({ ...profileForm, specialties: value })}/><label className="coach-field coach-field-wide"><span>Diplômes et certifications</span><textarea rows={3} value={profileForm.credentials} onChange={(event) => setProfileForm({ ...profileForm, credentials: event.target.value })}/></label><div className="coach-modal-actions coach-field-wide"><button className="coach-secondary-button" type="button" onClick={() => setIsProfileOpen(false)}>Annuler</button><button className="coach-primary-button" disabled={profileBusy} type="submit">{profileBusy ? 'Enregistrement…' : 'Enregistrer'}</button></div></form><div className="coach-danger-zone"><div><strong>Désactiver mon compte</strong><span>Votre accès sera suspendu.</span></div><button className="coach-danger-button" type="button" onClick={() => void deactivateAccount()}>Désactiver</button></div></section></div>}
     </main>
   )
@@ -350,8 +337,12 @@ function ResourceIcon({ resource }: { resource: CoachResource }) {
 
 const keyLabels: Record<string, string> = { goal: 'Objectif', level: 'Niveau', durationWeeks: 'Durée', sessionsPerWeek: 'Séances/sem.', programName: 'Programme', startDate: 'Début', frequency: 'Fréquence', measurement: 'Mesure', value: 'Valeur', unit: 'Unité', recordedAt: 'Date', price: 'Tarif', durationDays: 'Durée', contentType: 'Type', period: 'Période', target: 'Objectif' }
 
-function RecordDialog({ section, editing, clients, clientsLoading, busy, onClose, onSubmit, onGenerate }: { section: CoachSection; editing: CoachRecord | null; clients: CoachClientOption[]; clientsLoading: boolean; busy: boolean; onClose: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void; onGenerate: () => void }) {
-  return <div className="coach-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose() }}><section className="coach-modal coach-record-modal" role="dialog" aria-modal="true" aria-labelledby="coach-record-title"><div className="coach-modal-header"><div><span className="coach-eyebrow">{section.shortLabel.toUpperCase()}</span><h2 id="coach-record-title">{editing ? 'Modifier' : 'Ajouter'} · {section.shortLabel}</h2></div><button className="coach-icon-button" type="button" onClick={onClose} disabled={busy} aria-label="Fermer"><X size={18}/></button></div><form className="coach-record-form coach-form-grid" onSubmit={onSubmit}><Field label="Nom / titre" name="title" required defaultValue={editing?.title ?? ''}/><label className="coach-field"><span>Statut</span><select name="status" defaultValue={editing?.status ?? 'ACTIVE'}>{(statusOptions[section.id] ?? ['ACTIVE','DRAFT','ARCHIVED']).map((status) => <option key={status} value={status}>{labels[status] ?? status}</option>)}</select></label>{section.supportsClient && <label className="coach-field"><span>Client</span><select name="clientEmail" defaultValue={editing?.clientEmail ?? ''}><option value="">{clientsLoading ? 'Chargement des clients…' : clients.length ? 'Sélectionner un client' : 'Aucun client actif associé'}</option>{clients.map((client) => <option key={client.id} value={client.email}>{client.name} · {client.email}</option>)}</select></label>}{!section.supportsClient && section.id === 'invitations' && <Field label="E-mail du client invité" name="clientEmail" type="email" required defaultValue={editing?.clientEmail ?? ''}/>}<label className="coach-field coach-field-wide"><span>Résumé</span><textarea name="summary" rows={2} defaultValue={editing?.summary ?? ''}/></label>{section.fields.map((field) => <FormField key={field.key} field={field} value={editing?.details?.[field.key]}/>) }{section.id === 'ai-suggestions' && <div className="coach-field-wide coach-ai-generate"><span>Génération assistée par le modèle IA configuré par FitGoal.</span><button className="coach-secondary-button" type="button" disabled={busy} onClick={onGenerate}><Bot size={16}/>{busy ? 'Génération…' : 'Générer un brouillon'}</button></div>}<div className="coach-modal-actions coach-field-wide"><button className="coach-secondary-button" type="button" onClick={onClose} disabled={busy}>Annuler</button><button className="coach-primary-button" type="submit" disabled={busy}>{editing ? 'Enregistrer' : 'Créer'}</button></div></form></section></div>
+function RecordDialog({ section, editing, clients, busy, onClose, onSubmit, onGenerate }: { section: CoachSection; editing: CoachRecord | null; clients: CoachRecord[]; busy: boolean; onClose: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void; onGenerate: () => void }) {
+  const selectableClients = clients.filter(
+    (client): client is CoachRecord & { clientEmail: string } =>
+      client.status === 'ACTIVE' && typeof client.clientEmail === 'string' && client.clientEmail.length > 0,
+  )
+  return <div className="coach-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose() }}><section className="coach-modal coach-record-modal" role="dialog" aria-modal="true" aria-labelledby="coach-record-title"><div className="coach-modal-header"><div><span className="coach-eyebrow">{section.shortLabel.toUpperCase()}</span><h2 id="coach-record-title">{editing ? 'Modifier' : 'Ajouter'} · {section.shortLabel}</h2></div><button className="coach-icon-button" type="button" onClick={onClose} disabled={busy} aria-label="Fermer"><X size={18}/></button></div><form className="coach-record-form coach-form-grid" onSubmit={onSubmit}><Field label="Nom / titre" name="title" required defaultValue={editing?.title ?? ''}/><label className="coach-field"><span>Statut</span><select name="status" defaultValue={editing?.status ?? 'ACTIVE'}>{(statusOptions[section.id] ?? ['ACTIVE','DRAFT','ARCHIVED']).map((status) => <option key={status} value={status}>{labels[status] ?? status}</option>)}</select></label>{section.supportsClient && <label className="coach-field"><span>Client</span><select name="clientEmail" defaultValue={editing?.clientEmail ?? ''}><option value="">{selectableClients.length ? 'Sélectionner un client' : 'Ajoutez un client actif dans la rubrique Clients'}</option>{selectableClients.map((client) => <option key={client.id} value={client.clientEmail}>{client.title} · {client.clientEmail}</option>)}</select></label>}{!section.supportsClient && section.id === 'invitations' && <Field label="E-mail du client invité" name="clientEmail" type="email" required defaultValue={editing?.clientEmail ?? ''}/>}<label className="coach-field coach-field-wide"><span>Résumé</span><textarea name="summary" rows={2} defaultValue={editing?.summary ?? ''}/></label>{section.fields.map((field) => <FormField key={field.key} field={field} value={editing?.details?.[field.key]}/>) }{section.id === 'ai-suggestions' && <div className="coach-field-wide coach-ai-generate"><span>Génération assistée par le modèle IA configuré par FitGoal.</span><button className="coach-secondary-button" type="button" disabled={busy} onClick={onGenerate}><Bot size={16}/>{busy ? 'Génération…' : 'Générer un brouillon'}</button></div>}<div className="coach-modal-actions coach-field-wide"><button className="coach-secondary-button" type="button" onClick={onClose} disabled={busy}>Annuler</button><button className="coach-primary-button" type="submit" disabled={busy}>{editing ? 'Enregistrer' : 'Créer'}</button></div></form></section></div>
 }
 
 function Field({ label, name, type = 'text', required, value, defaultValue, disabled, onChange }: { label: string; name: string; type?: string; required?: boolean; value?: string; defaultValue?: string; disabled?: boolean; onChange?: (value: string) => void }) {

@@ -40,16 +40,23 @@ public class DemoWorkspaceExtensionSeeder implements ApplicationRunner {
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
-		if (users.existsByEmailIgnoreCase("max.demo@fitgoal.test")) return;
+		ensureCoach();
+
+		User nora = client("Nora Bernard", "client.demo@fitgoal.test", 29, "Gagner en force et retrouver une pratique régulière", "Intermédiaire");
+		User lea = client("Léa Petit", "lea.demo@fitgoal.test", 35, "Améliorer mon endurance et ma mobilité", "Débutant");
+		users.save(nora);
+		users.save(lea);
 
 		User max = client("Maxime Laurent", "max.demo@fitgoal.test", 42, "Perdre 5 kg et reprendre la course", "Débutant");
 		User ines = client("Inès Robert", "ines.demo@fitgoal.test", 26, "Préparer mon premier semi-marathon", "Avancé");
 		User adam = client("Adam Morel", "adam.demo@fitgoal.test", 38, "Renforcer mon dos et améliorer ma posture", "Intermédiaire");
 		users.save(max); users.save(ines); users.save(adam);
 
-		coachRecord(max.getEmail(), "clients", max.getEmail(), "Maxime Laurent", "Reprise cardio progressive", "ACTIVE", "{\"fitnessLevel\":\"Débutant\",\"goals\":\"Reprendre la course\"}");
-		coachRecord(ines.getEmail(), "clients", ines.getEmail(), "Inès Robert", "Préparation semi-marathon", "ACTIVE", "{\"fitnessLevel\":\"Avancé\",\"goals\":\"Semi-marathon\"}");
-		coachRecord(adam.getEmail(), "clients", adam.getEmail(), "Adam Morel", "Posture et renforcement", "ACTIVE", "{\"fitnessLevel\":\"Intermédiaire\",\"goals\":\"Renforcer le dos\"}");
+		clientLink(nora, "Gagner en force et retrouver une pratique régulière.", "{\"fitnessLevel\":\"Intermédiaire\",\"goals\":\"Gagner en force\"}");
+		clientLink(lea, "Améliorer mon endurance et ma mobilité.", "{\"fitnessLevel\":\"Débutant\",\"goals\":\"Endurance et mobilité\"}");
+		clientLink(max, "Reprise cardio progressive", "{\"fitnessLevel\":\"Débutant\",\"goals\":\"Reprendre la course\"}");
+		clientLink(ines, "Préparation semi-marathon", "{\"fitnessLevel\":\"Avancé\",\"goals\":\"Semi-marathon\"}");
+		clientLink(adam, "Posture et renforcement", "{\"fitnessLevel\":\"Intermédiaire\",\"goals\":\"Renforcer le dos\"}");
 
 		coachRecord(null, "exercises", null, "Planche latérale", "Gainage latéral contrôlé, 3 séries de 30 secondes.", "ACTIVE", "{\"muscleGroup\":\"Gainage\",\"sets\":3,\"durationSeconds\":30}");
 		coachRecord(null, "programs", null, "Mobilité et posture · 3 semaines", "Routine courte à réaliser à la maison.", "ACTIVE", "{\"weeks\":3,\"sessionsPerWeek\":2,\"focus\":\"Mobilité\"}");
@@ -79,6 +86,14 @@ public class DemoWorkspaceExtensionSeeder implements ApplicationRunner {
 		clientRecord(ines, "chat-messages", "Préparation course", "Garde une allure confortable sur la sortie longue.", "ACTIVE", "{\"question\":\"Comment réussir ma sortie longue ?\",\"answer\":\"Garde une allure confortable et augmente la distance progressivement.\"}");
 	}
 
+	private void ensureCoach() {
+		User coach = users.findByEmail(COACH).orElseGet(() ->
+				new User("Camille Martin", COACH, passwords.encode(PASSWORD), Role.COACH));
+		coach.setSpecialties("Musculation, remise en forme, mobilité");
+		coach.setCredentials("BPJEPS AF · Certification nutrition sportive");
+		users.save(coach);
+	}
+
 	private User client(String name, String email, int age, String goals, String level) {
 		User user = users.findByEmail(email).orElseGet(() -> new User(name, email, passwords.encode(PASSWORD), Role.CLIENT));
 		user.setAge(age);
@@ -87,6 +102,13 @@ public class DemoWorkspaceExtensionSeeder implements ApplicationRunner {
 		user.setGoals(goals);
 		user.setFitnessLevel(level);
 		return user;
+	}
+
+	private void clientLink(User client, String summary, String details) {
+		boolean exists = coachRecords.existsByCoachEmailAndResourceAndClientEmailIgnoreCase(
+				COACH, "clients", client.getEmail());
+		if (!exists) coachRecords.save(new CoachWorkspaceRecord(COACH, "clients", client.getEmail(),
+				client.getName(), summary, "ACTIVE", details));
 	}
 
 	private void coachRecord(String clientEmail, String resource, String relatedClient, String title, String summary, String status, String details) {

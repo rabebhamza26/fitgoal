@@ -25,12 +25,6 @@ export interface CoachSummary {
   attendanceRate: number
 }
 
-export interface CoachClientOption {
-  id: number
-  name: string
-  email: string
-}
-
 export interface CoachRecord {
   id: number
   resource: CoachResource

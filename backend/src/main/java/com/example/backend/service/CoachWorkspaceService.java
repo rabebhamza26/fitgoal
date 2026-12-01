@@ -1,13 +1,11 @@
 package com.example.backend.service;
 
 import java.util.LinkedHashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import java.time.Instant;
 import java.time.Duration;
 
@@ -21,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.backend.dto.coach.CoachProfileRequest;
-import com.example.backend.dto.coach.CoachClientOption;
 import com.example.backend.dto.coach.CoachRecordRequest;
 import com.example.backend.entity.CoachWorkspaceRecord;
 import com.example.backend.entity.Role;
@@ -108,25 +105,6 @@ public class CoachWorkspaceService {
 		result.put("attendanceRate", attendance.isEmpty() ? 0 : attendance.stream().reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)
 				.divide(java.math.BigDecimal.valueOf(attendance.size()), 1, java.math.RoundingMode.HALF_UP));
 		return result;
-	}
-
-	@Transactional(readOnly = true)
-	public List<CoachClientOption> availableClients(String principal) {
-		String owner = coach(principal).getEmail();
-		Set<String> linkedEmails = records.findAllByCoachEmailAndResourceOrderByUpdatedAtDesc(owner, "clients")
-				.stream()
-				.filter(record -> "ACTIVE".equals(record.getStatus()))
-				.map(CoachWorkspaceRecord::getClientEmail)
-				.filter(email -> email != null && !email.isBlank())
-				.map(email -> email.trim().toLowerCase(Locale.ROOT))
-				.collect(Collectors.toCollection(HashSet::new));
-		if (linkedEmails.isEmpty()) return List.of();
-
-		return users.findAllByRoleAndStatusAndArchivedFalse(Role.CLIENT, UserStatus.ACTIVE).stream()
-				.filter(user -> linkedEmails.contains(user.getEmail().toLowerCase(Locale.ROOT)))
-				.sorted(java.util.Comparator.comparing(User::getName, String.CASE_INSENSITIVE_ORDER))
-				.map(user -> new CoachClientOption(user.getId(), user.getName(), user.getEmail()))
-				.toList();
 	}
 
 	@Transactional(readOnly = true)

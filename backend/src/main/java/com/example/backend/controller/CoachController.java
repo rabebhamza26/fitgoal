@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backend.dto.coach.CoachProfileRequest;
-import com.example.backend.dto.coach.CoachClientOption;
 import com.example.backend.dto.coach.CoachRecordRequest;
 import com.example.backend.dto.coach.CoachAiGenerationRequest;
 import com.example.backend.service.CoachAiGenerationService;
@@ -50,11 +49,6 @@ public class CoachController {
 
 	@GetMapping("/summary")
 	public Map<String, Object> summary(@AuthenticationPrincipal String email) { return workspace.summary(email); }
-
-	@GetMapping("/available-clients")
-	public List<CoachClientOption> availableClients(@AuthenticationPrincipal String email) {
-		return workspace.availableClients(email);
-	}
 
 	@PostMapping("/ai/generate")
 	public Map<String, String> generate(@AuthenticationPrincipal String email, @Valid @RequestBody CoachAiGenerationRequest request) {
