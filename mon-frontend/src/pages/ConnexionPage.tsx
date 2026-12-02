@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Dumbbell } from 'lucide-react'
 import { ApiError, getJson, postJson } from '../services/api'
 import type { AuthUser } from '../types/auth'
 import BackgroundBubbles from '../components/BackgroundBubbles'
@@ -60,7 +61,8 @@ function ConnexionPage() {
 
       <section className="login-card" aria-labelledby="login-title">
         <a className="login-brand" href="/" aria-label="FitGoal, accueil">
-          FIT<span>GOAL</span>
+          <span className="login-brand-mark"><Dumbbell size={23} strokeWidth={2.5} aria-hidden="true" /></span>
+          <span className="login-brand-name">FIT<span>GOAL</span></span>
         </a>
         <h1 id="login-title">Content de vous revoir</h1>
         <p className="login-intro">

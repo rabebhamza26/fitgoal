@@ -11,8 +11,6 @@ public class AccessControlService {
  public List<SimpleGrantedAuthority> authorities(String email,String roleName){
   User user=users.findByEmail(email).orElse(null);
   if(user==null)return List.of();
-  // The ADMIN base role always grants access to the admin area and its API routes.
-  if("ADMIN".equals(roleName))return baseRoleAuthorities(roleName);
   if(user.getCustomAccessRoleId()==null)return baseRoleAuthorities(roleName);
 
   CustomAccessRole role=roles.findById(user.getCustomAccessRoleId()).orElse(null);

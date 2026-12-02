@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 public class ModerationTerm {
 	@Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
 	@Column(nullable=false,length=16) private String kind;
-	@Column(nullable=false,length=100) private String value;
+	@Column(name="`value`",nullable=false,length=100) private String value;
 	@Column(length=500) private String description;
 	@Column(nullable=false) private Instant createdAt;
 	protected ModerationTerm() {}

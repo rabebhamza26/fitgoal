@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Dumbbell } from 'lucide-react'
 import { postJson } from '../services/api'
 import type { MessageResponse } from '../types/home'
 import BackgroundBubbles from '../components/BackgroundBubbles'
@@ -51,7 +52,8 @@ function InscriptionPage() {
 
       <section className="registration-card" aria-labelledby="registration-title">
         <a className="registration-brand" href="/" aria-label="FitGoal, accueil">
-          FIT<span>GOAL</span>
+          <span className="registration-brand-mark"><Dumbbell size={23} strokeWidth={2.5} aria-hidden="true" /></span>
+          <span className="registration-brand-name">FIT<span>GOAL</span></span>
         </a>
         <h1 id="registration-title">Créer un compte</h1>
         <p className="registration-intro">

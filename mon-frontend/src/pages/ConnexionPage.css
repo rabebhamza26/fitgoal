@@ -45,17 +45,35 @@
 }
 
 .login-brand {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
   margin-bottom: 27px;
-  color: #1c1c19;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: .9px;
   text-decoration: none;
 }
 
-.login-brand span {
-  color: #e85d00;
+.login-brand-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 14px;
+  color: #fff;
+  background: #ff6b00;
+  box-shadow: 0 6px 12px rgb(255 107 0 / 20%);
+}
+
+.login-brand-name {
+  color: #0d382d;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -.05em;
+  line-height: 1.1;
+}
+
+.login-brand-name span {
+  color: #ff6b00;
 }
 
 .login-card h1 {
@@ -212,6 +230,15 @@
 @media (max-width: 480px) {
   .login-page {
     padding: 20px 14px;
+  }
+
+  .login-brand-mark {
+    width: 39px;
+    height: 39px;
+  }
+
+  .login-brand-name {
+    font-size: 19px;
   }
 
   .login-card {
