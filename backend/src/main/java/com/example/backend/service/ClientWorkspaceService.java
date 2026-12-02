@@ -15,6 +15,8 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -37,6 +39,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class ClientWorkspaceService {
+	private static final Logger log = LoggerFactory.getLogger(ClientWorkspaceService.class);
 	private static final Set<String> RESOURCES = Set.of(
 			"favorites", "searches", "metrics", "goals", "exercise-favorites", "workout-progress",
 			"recommendations", "chat-conversations", "chat-messages", "notes");
@@ -256,13 +259,18 @@ public class ClientWorkspaceService {
 		Map<String, Object> details = Map.of("content", content.trim(), "direction", "CLIENT_TO_COACH", "sentAt", Instant.now().toString());
 		CoachWorkspaceRecord message = coachRecords.save(new CoachWorkspaceRecord(coach.getEmail(), "messages", client.getEmail(),
 				blank(subject) == null ? "Message de " + client.getName() : subject.trim(), content.trim(), "UNREAD", serialize(details)));
+		boolean notificationSent = true;
 		try {
 			SimpleMailMessage email = new SimpleMailMessage(); email.setTo(coach.getEmail());
 			email.setSubject("Nouveau message FitGoal de " + client.getName()); email.setText(content.trim()); mail.send(email);
 		} catch (MailException exception) {
-			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Le message n’a pas pu être envoyé. Réessayez plus tard.");
+			notificationSent = false;
+			log.warn("Client message {} from {} to {} was saved, but its email notification could not be sent.",
+					message.getId(), client.getEmail(), coach.getEmail(), exception);
 		}
-		return coachResponse(message);
+		Map<String, Object> result = new LinkedHashMap<>(coachResponse(message));
+		result.put("notificationSent", notificationSent);
+		return result;
 	}
 
 	@Transactional

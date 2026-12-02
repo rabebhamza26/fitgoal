@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
-  Activity, ArrowDownToLine, BarChart3, Bell, BookOpen, Bot, CalendarDays, Check, ChevronRight,
+  Activity, ArrowDownToLine, BarChart3, BookOpen, Bot, CalendarDays, Check, ChevronRight,
   CircleDollarSign, ClipboardList, Dumbbell, FileBarChart, LayoutDashboard, LogOut, Mail,
   MessageCircle, Pencil, Plus, Search, Settings2, Trash2, UserRound, Users, X,
 } from 'lucide-react'
@@ -20,8 +20,7 @@ const sections: CoachSection[] = [
   { id: 'metrics', label: 'Mesures et progrès', shortLabel: 'Mesures', description: 'Enregistrez et corrigez les indicateurs de progression.', supportsClient: true, fields: [{ key: 'measurement', label: 'Mesure', type: 'select', options: ['Poids', 'Répétitions', 'Temps', 'Tour de taille', 'Assiduité', 'Autre'] }, { key: 'value', label: 'Valeur', type: 'number' }, { key: 'unit', label: 'Unité', placeholder: 'kg, cm, répétitions…' }, { key: 'recordedAt', label: 'Date de mesure', type: 'date' }, { key: 'target', label: 'Objectif associé' }] },
   { id: 'offers', label: 'Offres', shortLabel: 'Offres', description: 'Gérez vos tarifs et le contenu de vos forfaits.', fields: [{ key: 'price', label: 'Tarif (€)', type: 'number' }, { key: 'durationDays', label: 'Durée (jours)', type: 'number' }, { key: 'included', label: 'Contenu du forfait', type: 'textarea' }] },
   { id: 'subscriptions', label: 'Abonnements clients', shortLabel: 'Abonnements', description: 'Suivez les abonnements, renouvellements et résiliations.', supportsClient: true, fields: [{ key: 'offerName', label: 'Offre' }, { key: 'price', label: 'Tarif (€)', type: 'number' }, { key: 'startDate', label: 'Début', type: 'date' }, { key: 'renewalDate', label: 'Prochain renouvellement', type: 'date' }] },
-  { id: 'conversations', label: 'Conversations', shortLabel: 'Conversations', description: 'Retrouvez les fils de discussion associés à vos clients.', supportsClient: true, fields: [{ key: 'topic', label: 'Sujet' }, { key: 'lastActivity', label: 'Dernière activité', type: 'date' }] },
-  { id: 'messages', label: 'Messagerie', shortLabel: 'Messages', description: 'Consultez et gérez les messages de vos clients.', supportsClient: true, fields: [{ key: 'conversation', label: 'Sujet / conversation' }, { key: 'content', label: 'Message', type: 'textarea', required: true }] },
+  { id: 'conversations', label: 'Conversations', shortLabel: 'Conversations', description: 'Retrouvez les messages reçus et les fils de discussion associés à vos clients.', supportsClient: true, fields: [{ key: 'topic', label: 'Sujet' }, { key: 'lastActivity', label: 'Dernière activité', type: 'date' }] },
   { id: 'ai-suggestions', label: 'Assistant IA', shortLabel: 'Assistant IA', description: 'Générez des brouillons personnalisés, puis éditez-les avant validation.', supportsClient: true, fields: [{ key: 'contentType', label: 'Contenu à générer', type: 'select', options: ['Programme', 'Séance', 'Exercice'] }, { key: 'goal', label: 'Objectif client' }, { key: 'level', label: 'Niveau client', type: 'select', options: ['Débutant', 'Intermédiaire', 'Avancé'] }, { key: 'constraints', label: 'Contraintes et précautions', type: 'textarea' }, { key: 'generatedContent', label: 'Contenu généré / modifié', type: 'textarea' }] },
   { id: 'reports', label: 'Rapports et KPI', shortLabel: 'Rapports', description: 'Enregistrez vos indicateurs, seuils et rapports périodiques.', fields: [{ key: 'metric', label: 'Indicateur' }, { key: 'period', label: 'Période', type: 'select', options: ['Semaine', 'Mois', 'Trimestre', 'Année'] }, { key: 'target', label: 'Objectif / seuil', type: 'number' }, { key: 'frequency', label: 'Fréquence du rapport', type: 'select', options: ['Manuel', 'Hebdomadaire', 'Mensuel'] }] },
 ]
@@ -37,7 +36,7 @@ const statusOptions: Partial<Record<CoachResource, string[]>> = {
   exercises: ['ACTIVE', 'ARCHIVED'], sessions: ['DRAFT', 'ACTIVE', 'ARCHIVED'], programs: ['DRAFT', 'ACTIVE', 'ARCHIVED'],
   assignments: ['ACTIVE', 'PAUSED', 'COMPLETED', 'CANCELLED'], metrics: ['ACTIVE', 'ARCHIVED'], offers: ['ACTIVE', 'INACTIVE'],
   subscriptions: ['ACTIVE', 'PAUSED', 'CANCELLED', 'EXPIRED'], conversations: ['ACTIVE', 'ARCHIVED'],
-  messages: ['UNREAD', 'READ', 'ARCHIVED'], 'ai-suggestions': ['DRAFT', 'APPROVED', 'REJECTED'], reports: ['ACTIVE', 'ARCHIVED'],
+  'ai-suggestions': ['DRAFT', 'APPROVED', 'REJECTED'], reports: ['ACTIVE', 'ARCHIVED'],
 }
 
 function errorText(error: unknown) {
@@ -106,7 +105,15 @@ function CoachDashboardPage({ name }: { name: string }) {
     if (clientFilter) params.set('clientEmail', clientFilter)
     try {
       const query = params.size ? `?${params.toString()}` : ''
-      setItems(await getJson<CoachRecord[]>(`/coach/${section.id}${query}`))
+      if (section.id === 'conversations') {
+        const [conversations, messages] = await Promise.all([
+          getJson<CoachRecord[]>(`/coach/conversations${query}`),
+          getJson<CoachRecord[]>(`/coach/messages${query}`),
+        ])
+        setItems([...conversations, ...messages].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
+      } else {
+        setItems(await getJson<CoachRecord[]>(`/coach/${section.id}${query}`))
+      }
     } catch (requestError) {
       setError(errorText(requestError))
     } finally {
@@ -150,7 +157,7 @@ function CoachDashboardPage({ name }: { name: string }) {
   async function removeRecord(item: CoachRecord) {
     if (!section || !(await confirmAlert({ title: `Supprimer « ${item.title} » ? Cette action est définitive.` }))) return
     try {
-      await deleteJson<void>(`/coach/${section.id}/${item.id}`)
+      await deleteJson<void>(`/coach/${item.resource}/${item.id}`)
       setNotice('Élément supprimé.')
       await Promise.all([loadSection(), loadClients(), loadProfileAndSummary()])
     } catch (requestError) { setError(errorText(requestError)) }
@@ -231,7 +238,6 @@ function CoachDashboardPage({ name }: { name: string }) {
         <h1 className="coach-topbar-title">{section?.label ?? 'Tableau de bord'}</h1>
         <div className="coach-topbar-right">
           <span className="coach-welcome">Bonjour, <strong>{profile?.name ?? name}</strong></span>
-          <button className="coach-icon-button" type="button" onClick={() => setActive('messages')} aria-label="Ouvrir la messagerie"><Bell size={18}/>{summary?.unreadMessages ? <i>{summary.unreadMessages}</i> : null}</button>
           <button className="coach-profile-button" type="button" onClick={() => setIsProfileOpen(true)}><UserRound size={16}/><span>Mon profil</span></button>
         </div>
       </header>
@@ -241,7 +247,7 @@ function CoachDashboardPage({ name }: { name: string }) {
           <button className={`coach-nav-item${active === 'overview' ? ' is-active' : ''}`} onClick={() => setActive('overview')} type="button"><LayoutDashboard size={17}/>Vue d’ensemble</button>
           {sections.slice(0, 2).map((item, index) => <NavItem key={item.id} item={item} active={active === item.id} count={item.id === 'clients' ? summary?.clients : undefined} icon={index === 0 ? <Users size={17}/> : <Mail size={17}/>} onClick={() => { setActive(item.id); setNotice('') }}/>) }
           {sections.slice(2, 6).map((item, index) => <NavItem key={item.id} item={item} active={active === item.id} icon={[<Dumbbell size={17}/>, <CalendarDays size={17}/>, <BookOpen size={17}/>, <ClipboardList size={17}/>][index]} onClick={() => { setActive(item.id); setNotice('') }}/>) }
-          {sections.slice(6).map((item, index) => <NavItem key={item.id} item={item} active={active === item.id} count={item.id === 'messages' ? summary?.unreadMessages : undefined} icon={[<Activity size={17}/>, <CircleDollarSign size={17}/>, <CircleDollarSign size={17}/>, <MessageCircle size={17}/>, <Mail size={17}/>, <Bot size={17}/>, <FileBarChart size={17}/>][index]} onClick={() => { setActive(item.id); setNotice('') }}/>) }
+          {sections.slice(6).map((item, index) => <NavItem key={item.id} item={item} active={active === item.id} icon={[<Activity size={17}/>, <CircleDollarSign size={17}/>, <CircleDollarSign size={17}/>, <MessageCircle size={17}/>, <Bot size={17}/>, <FileBarChart size={17}/>][index]} onClick={() => { setActive(item.id); setNotice('') }}/>) }
           <button className="coach-nav-item coach-sidebar-logout" type="button" onClick={() => void logout()}><LogOut size={17}/><span>Déconnexion</span></button>
         </aside>
 
@@ -267,8 +273,8 @@ function CoachDashboardPage({ name }: { name: string }) {
                   <span className="coach-result-count">{items.length} élément{items.length > 1 ? 's' : ''}</span>
                 </div>
                 {isLoading ? <div className="coach-empty"><span className="coach-loader"/>Chargement…</div> : items.length ? (
-                  <div className="coach-record-list">{items.map((item) => <RecordCard key={item.id} item={item} section={section} onEdit={editRecord} onDelete={(record) => void removeRecord(record)} onDuplicate={(record) => void duplicateRecord(record)} onStatus={async (record, status) => {
-                    try { await putJson(`/coach/${section.id}/${record.id}`, { title: record.title, summary: record.summary, clientEmail: record.clientEmail, status, details: record.details }); await loadSection(); await loadProfileAndSummary() }
+                  <div className="coach-record-list">{items.map((item) => <RecordCard key={`${item.resource}-${item.id}`} item={item} section={section} onEdit={editRecord} onDelete={(record) => void removeRecord(record)} onDuplicate={(record) => void duplicateRecord(record)} onStatus={async (record, status) => {
+                    try { await putJson(`/coach/${record.resource}/${record.id}`, { title: record.title, summary: record.summary, clientEmail: record.clientEmail, status, details: record.details }); await loadSection(); await loadProfileAndSummary() }
                     catch (requestError) { setError(errorText(requestError)) }
                   }}/>)}</div>
                 ) : <div className="coach-empty"><span className="coach-empty-icon"><Search size={21}/></span><strong>Aucun élément pour le moment</strong><span>Ajoutez votre premier élément pour commencer.</span><button type="button" className="coach-primary-button" onClick={startCreate}><Plus size={16}/>Ajouter {section.shortLabel.toLowerCase()}</button></div>}
@@ -295,7 +301,6 @@ function Overview({ summary, profile, setActive }: { summary: CoachSummary | nul
       <Kpi icon={<Users size={18}/>} label="Clients actifs" value={summary?.clients ?? 0} color="green" onClick={() => setActive('clients')}/>
       <Kpi icon={<BookOpen size={18}/>} label="Programmes" value={summary?.programs ?? 0} color="orange" onClick={() => setActive('programs')}/>
       <Kpi icon={<ClipboardList size={18}/>} label="Programmes assignés" value={summary?.assignments ?? 0} color="green" onClick={() => setActive('assignments')}/>
-      <Kpi icon={<MessageCircle size={18}/>} label="Messages non lus" value={summary?.unreadMessages ?? 0} color="orange" onClick={() => setActive('messages')}/>
       <Kpi icon={<CircleDollarSign size={18}/>} label="Revenu mensuel estimé" value={new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(summary?.estimatedMonthlyRevenue ?? 0)} color="green" onClick={() => setActive('subscriptions')}/>
       <Kpi icon={<BarChart3 size={18}/>} label="Rétention abonnements" value={`${summary?.retentionRate ?? 0}%`} color="orange" onClick={() => setActive('reports')}/>
       <Kpi icon={<Activity size={18}/>} label="Assiduité moyenne saisie" value={`${summary?.attendanceRate ?? 0}%`} color="green" onClick={() => setActive('metrics')}/>
@@ -316,7 +321,7 @@ function Kpi({ icon, label, value, color, onClick }: { icon: React.ReactNode; la
 function RecordCard({ item, section, onEdit, onDelete, onDuplicate, onStatus }: { item: CoachRecord; section: CoachSection; onEdit: (item: CoachRecord) => void; onDelete: (item: CoachRecord) => void; onDuplicate: (item: CoachRecord) => void; onStatus: (item: CoachRecord, status: string) => void }) {
   const details = Object.entries(item.details ?? {}).filter(([, value]) => value !== null && value !== '' && value !== undefined)
   const nextStatus = item.resource === 'messages' ? (item.status === 'READ' ? 'UNREAD' : 'READ') : item.resource === 'subscriptions' ? 'CANCELLED' : item.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE'
-  return <article className="coach-record-card"><div className="coach-record-main"><span className="coach-record-icon"><ResourceIcon resource={item.resource}/></span><div className="coach-record-copy"><div className="coach-record-title-row"><h2>{item.title}</h2><span className={`coach-status coach-status-${item.status.toLowerCase()}`}>{labels[item.status] ?? item.status}</span></div>{item.summary && <p className="coach-record-summary">{item.summary}</p>}<div className="coach-record-meta">{item.clientEmail && <span><UserRound size={13}/>{item.clientEmail}</span>}<span><CalendarDays size={13}/>{new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(item.updatedAt))}</span></div>{details.length > 0 && <div className="coach-detail-chips">{details.slice(0, 4).map(([key,value])=><span key={key}><b>{keyLabels[key] ?? key} :</b> {String(value).length > 120 ? `${String(value).slice(0, 120)}…` : String(value)}</span>)}</div>}</div></div><div className="coach-record-actions"><button type="button" title="Modifier" aria-label={`Modifier ${item.title}`} onClick={() => onEdit(item)}><Pencil size={15}/></button>{section.duplicable && <button type="button" title="Dupliquer" aria-label={`Dupliquer ${item.title}`} onClick={() => onDuplicate(item)}><ClipboardList size={15}/></button>}{item.resource === 'messages' && <button type="button" onClick={() => onStatus(item, nextStatus)}>{item.status === 'READ' ? 'Non lu' : 'Marquer lu'}</button>}{item.resource === 'clients' && <button type="button" onClick={() => onStatus(item, nextStatus)}>{item.status === 'ARCHIVED' ? 'Restaurer' : 'Archiver'}</button>}<button className="is-danger" type="button" title="Supprimer" aria-label={`Supprimer ${item.title}`} onClick={() => onDelete(item)}><Trash2 size={15}/></button></div></article>
+  return <article className="coach-record-card"><div className="coach-record-main"><span className="coach-record-icon"><ResourceIcon resource={item.resource}/></span><div className="coach-record-copy"><div className="coach-record-title-row"><h2>{item.title}</h2><span className={`coach-status coach-status-${item.status.toLowerCase()}`}>{labels[item.status] ?? item.status}</span></div>{item.summary && <p className="coach-record-summary">{item.summary}</p>}<div className="coach-record-meta">{item.clientEmail && <span><UserRound size={13}/>{item.clientEmail}</span>}<span><CalendarDays size={13}/>{new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(item.updatedAt))}</span></div>{details.length > 0 && <div className="coach-detail-chips">{details.slice(0, 4).map(([key,value])=><span key={key}><b>{keyLabels[key] ?? key} :</b> {String(value).length > 120 ? `${String(value).slice(0, 120)}…` : String(value)}</span>)}</div>}</div></div><div className="coach-record-actions">{item.resource !== 'messages' && <button type="button" title="Modifier" aria-label={`Modifier ${item.title}`} onClick={() => onEdit(item)}><Pencil size={15}/></button>}{section.duplicable && <button type="button" title="Dupliquer" aria-label={`Dupliquer ${item.title}`} onClick={() => onDuplicate(item)}><ClipboardList size={15}/></button>}{item.resource === 'messages' && <button type="button" onClick={() => onStatus(item, nextStatus)}>{item.status === 'READ' ? 'Non lu' : 'Marquer lu'}</button>}{item.resource === 'clients' && <button type="button" onClick={() => onStatus(item, nextStatus)}>{item.status === 'ARCHIVED' ? 'Restaurer' : 'Archiver'}</button>}<button className="is-danger" type="button" title="Supprimer" aria-label={`Supprimer ${item.title}`} onClick={() => onDelete(item)}><Trash2 size={15}/></button></div></article>
 }
 
 function MetricsChart({ items }: { items: CoachRecord[] }) {

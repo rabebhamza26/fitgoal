@@ -14,6 +14,8 @@ import com.example.backend.entity.UserStatus;
 public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
 	Optional<User> findByEmail(String email);
 
+	Optional<User> findByEmailIgnoreCase(String email);
+
 	java.util.List<User> findAllByRoleAndStatusAndArchivedFalse(Role role, UserStatus status);
 
 	boolean existsByEmail(String email);
