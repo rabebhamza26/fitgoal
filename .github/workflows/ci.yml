@@ -67,6 +67,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: mon-frontend
+          file: mon-frontend/Dockerfile
           push: true
           tags: |
             ghcr.io/${{ github.repository }}/frontend:${{ github.sha }}
