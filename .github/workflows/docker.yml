@@ -25,7 +25,7 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: frontend
+          context: mon-frontend
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/fitgoal-frontend:${{ github.sha }}
