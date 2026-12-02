@@ -57,6 +57,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+      
+      # Build du Backend
       - uses: docker/build-push-action@v6
         with:
           context: backend
@@ -64,6 +66,8 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}/backend:${{ github.sha }}
             ghcr.io/${{ github.repository }}/backend:latest
+      
+      # Build du Frontend (Corrigé)
       - uses: docker/build-push-action@v6
         with:
           context: mon-frontend
