@@ -13,9 +13,7 @@ pipeline {
                     args '-v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.m2:/root/.m2'
                 }
             }
-            steps {
-                sh 'cd backend && mvn -B verify'
-            }
+            steps { sh 'cd backend && mvn -B verify' }
             post {
                 always {
                     junit 'backend/target/surefire-reports/*.xml, backend/target/failsafe-reports/*.xml'
@@ -24,15 +22,41 @@ pipeline {
         }
 
         stage('Frontend : build et tests') {
-            agent {
-                docker { image 'node:20-alpine' }
-            }
+            agent { docker { image 'node:20-alpine' } }
             steps {
-                // On ajoute l'installation du plugin de coverage si manquant
                 sh 'cd mon-frontend && npm ci'
                 sh 'cd mon-frontend && npm install -D @vitest/coverage-v8'
                 sh 'cd mon-frontend && npx vitest run --coverage'
                 sh 'cd mon-frontend && npm run build'
+            }
+        }
+
+        // NOUVEAU : Analyse SonarQube Backend
+        stage('Analyse SonarQube Backend') {
+            agent { docker { image 'maven:3.9-eclipse-temurin-21' } }
+            steps {
+                withSonarQubeEnv('sonarqube') {
+                    sh 'cd backend && mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=fitgoal-backend'
+                }
+            }
+        }
+
+        // NOUVEAU : Analyse SonarQube Frontend
+        stage('Analyse SonarQube Frontend') {
+            agent { docker { image 'node:20-alpine' } }
+            steps {
+                withSonarQubeEnv('sonarqube') {
+                    sh 'cd mon-frontend && npx sonar-scanner'
+                }
+            }
+        }
+
+        // NOUVEAU : Attente de la Quality Gate
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
             }
         }
 
