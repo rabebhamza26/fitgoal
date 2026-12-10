@@ -4,6 +4,7 @@ pipeline {
     environment {
         REGISTRY = 'ghcr.io/rabebhamza26/fitgoal'
         TAG = "${env.GIT_COMMIT.take(7)}"
+        DOCKER_NETWORK = 'fitgoal-ci'
     }
     stages {
         stage('Backend : build et tests') {
@@ -31,12 +32,12 @@ pipeline {
             }
         }
 
-        // CORRECTION : Ajout de --network ci pour que Maven puisse joindre SonarQube
+        // Analyse SonarQube Backend
         stage('Analyse SonarQube Backend') {
             agent { 
                 docker { 
                     image 'maven:3.9-eclipse-temurin-21'
-                    args '--network ci -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.m2:/root/.m2'
+                    args "--network ${DOCKER_NETWORK} -v /var/run/docker.sock:/var/run/docker.sock -v \$HOME/.m2:/root/.m2"
                 } 
             }
             steps {
@@ -46,12 +47,12 @@ pipeline {
             }
         }
 
-        // CORRECTION : Utilisation de l'image officielle Sonar pour le frontend + --network ci
+        // Analyse SonarQube Frontend
         stage('Analyse SonarQube Frontend') {
             agent { 
                 docker { 
                     image 'sonarsource/sonar-scanner-cli:latest'
-                    args '--network ci -v /var/run/docker.sock:/var/run/docker.sock'
+                    args "--network ${DOCKER_NETWORK} -v /var/run/docker.sock:/var/run/docker.sock"
                 } 
             }
             steps {
