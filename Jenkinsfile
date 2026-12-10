@@ -31,9 +31,14 @@ pipeline {
             }
         }
 
-        // NOUVEAU : Analyse SonarQube Backend
+        // CORRECTION : Ajout de --network ci pour que Maven puisse joindre SonarQube
         stage('Analyse SonarQube Backend') {
-            agent { docker { image 'maven:3.9-eclipse-temurin-21' } }
+            agent { 
+                docker { 
+                    image 'maven:3.9-eclipse-temurin-21'
+                    args '--network ci -v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.m2:/root/.m2'
+                } 
+            }
             steps {
                 withSonarQubeEnv('sonarqube') {
                     sh 'cd backend && mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=fitgoal-backend'
@@ -41,17 +46,21 @@ pipeline {
             }
         }
 
-        // NOUVEAU : Analyse SonarQube Frontend
+        // CORRECTION : Utilisation de l'image officielle Sonar pour le frontend + --network ci
         stage('Analyse SonarQube Frontend') {
-            agent { docker { image 'node:20-alpine' } }
+            agent { 
+                docker { 
+                    image 'sonarsource/sonar-scanner-cli:latest'
+                    args '--network ci -v /var/run/docker.sock:/var/run/docker.sock'
+                } 
+            }
             steps {
                 withSonarQubeEnv('sonarqube') {
-                    sh 'cd mon-frontend && npx sonar-scanner'
+                    sh 'cd mon-frontend && sonar-scanner'
                 }
             }
         }
 
-        // NOUVEAU : Attente de la Quality Gate
         stage('Quality Gate') {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
